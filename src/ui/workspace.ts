@@ -92,6 +92,7 @@ export function sample(): Workspace {
     active: chat.id,
     chats: [chat],
     settings: {
+      theme: "system",
       provider: "demo",
       models: {
         demo: "demo",

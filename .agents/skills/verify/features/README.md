@@ -13,7 +13,7 @@ Require a passing doctor, **Designing Tangent**, **Local demo**, and the five or
 | [Tabs and branch map](navigation.md) | Opening view, narrow drawer, restored reading position |
 | [Branching and source jumps](branching.md) | Selection, quoted draft, source highlight and request cutoff |
 | [Merging discussions](merges.md) | Draft, sent merge, incremental range, reverse merge and frozen source |
-| [Source permissions and settings](permissions.md) | Permission dialog, request history and key storage |
+| [Source permissions and settings](permissions.md) | Appearance, permission dialog, request history and key storage |
 | [Chats and persistence](chats.md) | Saved chat, restored draft and fresh chat |
 
 ## Proof rules

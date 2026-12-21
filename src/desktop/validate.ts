@@ -7,6 +7,7 @@ import type {
   Message,
   Provider,
   RequestData,
+  Theme,
   Workspace,
 } from "../types.ts"
 
@@ -14,6 +15,10 @@ const providers: Provider[] = ["demo", "openai", "anthropic", "claude", "chatgpt
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
+}
+
+export function isTheme(value: unknown): value is Theme {
+  return value === "system" || value === "light" || value === "dark"
 }
 
 function isProvider(value: unknown): value is Provider {
@@ -159,6 +164,7 @@ export function isWorkspace(value: unknown): value is Workspace {
 
   const models = value.settings.models
   return (
+    (value.settings.theme === undefined || isTheme(value.settings.theme)) &&
     isRecord(models) &&
     providers.every((provider) => typeof models[provider] === "string") &&
     new Set(value.chats.map((chat) => chat.id)).size === value.chats.length &&

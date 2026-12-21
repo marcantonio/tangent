@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, ChevronRight, ExternalLink, GitMerge, X } from "lucide-react"
-import type { Branch, Chat, Provider, Settings, Status, RequestData, Merge } from "../types.ts"
+import { Check, ChevronRight, ExternalLink, GitMerge, Monitor, Moon, Sun, X } from "lucide-react"
+import type { Branch, Chat, Provider, Settings, Status, RequestData, Merge, Theme } from "../types.ts"
 import { mergeRange, prepareMerge, renderMessage } from "../domain/index.ts"
 import { names, findBranch } from "./workspace.ts"
 import { BranchIcon } from "./Map.tsx"
@@ -191,11 +191,22 @@ export function Usage() {
     </button>
   )
 }
+const appearances = [
+  { value: "light", label: "Light", Icon: Sun },
+  { value: "dark", label: "Dark", Icon: Moon },
+  { value: "system", label: "System", Icon: Monitor },
+] as const
+
 export function Preferences({
   settings,
+  setTheme,
   apply,
   close,
-}: Close & { settings: Settings; apply: (s: Settings) => void }) {
+}: Close & {
+  settings: Settings
+  setTheme: (theme: Theme) => void
+  apply: (connection: Pick<Settings, "provider" | "models">) => void
+}) {
   const [status, update] = useState<Status>()
   const [provider, select] = useState(settings.provider)
   const [models, change] = useState(settings.models)
@@ -265,6 +276,26 @@ export function Preferences({
     )
   return (
     <Dialog title="Settings" close={close}>
+      <fieldset className="appearance" role="radiogroup" aria-labelledby="appearance-title">
+        <legend id="appearance-title">Appearance</legend>
+        <div className="appearance-options">
+          {appearances.map(({ value, label, Icon }) => (
+            <label key={value}>
+              <input
+                type="radio"
+                name="appearance"
+                value={value}
+                checked={(settings.theme ?? "system") === value}
+                onChange={() => setTheme(value)}
+              />
+              <span>
+                <Icon aria-hidden="true" size={16} />
+                {label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <label>
         Connection
         <select

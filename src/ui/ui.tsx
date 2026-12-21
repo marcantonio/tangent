@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react"
 import { branchFrom, createChat, lines, renderMessage, send, sourceHistory } from "../domain/index.ts"
-import type { Anchor, Branch, Chat, Workspace, Message } from "../types.ts"
+import type { Anchor, Branch, Chat, Workspace, Message, Theme } from "../types.ts"
 import { BranchIcon, BranchMap } from "./Map.tsx"
 import { Dialog, NameDialog, Preferences, MergeDialog } from "./Dialogs.tsx"
 import { Thread, Snapshot, Composer, Mark } from "./Thread.tsx"
@@ -25,6 +25,10 @@ import "./ui.css"
 type Modal = "settings" | "merge" | "rename" | "new" | "chats" | "title" | Anchor
 type Visit = { id: string; scroll?: number; anchor: Anchor }
 type Pending = { chat: Chat; branch: Branch; message: Message; text: string }
+function applyTheme(theme: Theme) {
+  document.documentElement.style.colorScheme = theme === "system" ? "" : theme
+}
+
 function App({ data }: { data: Workspace }) {
   const [, draw] = useReducer((n) => n + 1, 0)
   const [modal, open] = useState<Modal>()
@@ -287,8 +291,13 @@ function App({ data }: { data: Workspace }) {
       {modal === "settings" && (
         <Preferences
           settings={data.settings}
-          apply={(s) => {
-            data.settings = s
+          setTheme={(theme) => {
+            applyTheme(theme)
+            data.settings = { ...data.settings, theme }
+            save()
+          }}
+          apply={(connection) => {
+            data.settings = { ...data.settings, ...connection }
             save()
             close()
           }}
@@ -389,6 +398,7 @@ async function start() {
   try {
     const state = await window.tangent.load()
     const data = state ? structuredClone(state) : sample()
+    applyTheme(data.settings.theme ?? "system")
     if (!state) window.tangent.save(data)
     await document.fonts.load("15px Inter")
     root.render(<App data={data} />)
