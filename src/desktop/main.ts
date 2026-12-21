@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, safeStorage, session, shell } from "electron"
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, safeStorage, session, shell } from "electron"
 import { mkdirSync } from "node:fs"
 import { extname, isAbsolute, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
@@ -145,7 +145,7 @@ async function start(): Promise<void> {
     minWidth: 940,
     minHeight: 640,
     show: false,
-    backgroundColor: "#faf9f7",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#211f1d" : "#faf9f7",
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, "preload.cjs"),

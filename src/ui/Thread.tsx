@@ -21,10 +21,10 @@ import { BranchIcon } from "./Map.tsx"
 export function Mark({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#dd5935" />
+      <rect width="32" height="32" rx="9" fill="var(--mark)" />
       <path
         d="M9 9H22M15.5 9V24M15.5 23C15.5 16 24 20 24 13"
-        stroke="white"
+        stroke="var(--on-accent)"
         strokeWidth="2.6"
         strokeLinecap="round"
       />
@@ -177,7 +177,9 @@ function Entry({ m, chat, b, events }: { m: Message; chat: Chat; b: Branch; even
 }
 
 function highlight(el: HTMLElement, a: Anchor) {
-  el.animate([{ background: "#ffdfa5" }, { background: "transparent" }], { duration: 2200 })
+  el.animate([{ backgroundColor: "var(--passage-flash)" }, { backgroundColor: "transparent" }], {
+    duration: 2200,
+  })
   const body = el.querySelector(".body")
   if (!body || !a.quote) return
   const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT)

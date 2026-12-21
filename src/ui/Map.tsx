@@ -3,8 +3,16 @@ import { GitBranch, GitMerge, PanelRightClose, Minus, Plus, Scan, CircleDot } fr
 import type { Chat, Branch, Message } from "../types.ts"
 import { findBranch } from "./workspace.ts"
 
-const colors = ["#595d68", "#d55630", "#6764be", "#218679", "#3975c0", "#b34a7c", "#b0741f"]
-export function color(chat: Chat, b: Branch) {
+const colors = [
+  "light-dark(#595d68, #bcc4d6)",
+  "light-dark(#d55630, #f38f6c)",
+  "light-dark(#6764be, #aaa4f2)",
+  "light-dark(#218679, #72c9b8)",
+  "light-dark(#3975c0, #87b7ee)",
+  "light-dark(#b34a7c, #ed99bd)",
+  "light-dark(#b0741f, #ddbb69)",
+]
+function color(chat: Chat, b: Branch) {
   const i = chat.branches.indexOf(b)
   return colors[i ? 1 + ((i - 1) % (colors.length - 1)) : 0]
 }
@@ -71,10 +79,10 @@ export function BranchMap({ chat, select, hide, visit }: Props) {
       y2 = end.y - height / 2,
       mid = (y1 + y2) / 2
     return (
-      <g key={b.id} stroke="#b6b5ae" strokeWidth="1.7">
+      <g key={b.id} stroke="var(--map-branch)" strokeWidth="1.7">
         <path fill="none" d={`M${p.x} ${y1} C${p.x} ${mid + 14} ${end.x} ${mid - 14} ${end.x} ${y2}`} />
-        <circle cx={p.x} cy={y1} fill="white" r="3.4" />
-        <circle cx={end.x} cy={y2} fill="white" r="3.4" />
+        <circle cx={p.x} cy={y1} fill="var(--card)" r="3.4" />
+        <circle cx={end.x} cy={y2} fill="var(--card)" r="3.4" />
       </g>
     )
   })
@@ -136,7 +144,7 @@ export function BranchMap({ chat, select, hide, visit }: Props) {
           <svg width={w} height={h} style={{ overflow: "visible", position: "absolute" }}>
             <defs>
               <marker id="arrow" markerWidth="6" markerHeight="7" refX="5" refY="3.5" orient="auto">
-                <path d="M0 0 L6 3.5 L0 7Z" fill="#887d73" />
+                <path d="M0 0 L6 3.5 L0 7Z" fill="var(--map-merge)" />
               </marker>
             </defs>
             {paths}
@@ -144,7 +152,7 @@ export function BranchMap({ chat, select, hide, visit }: Props) {
               <path
                 key={m.id}
                 d={d}
-                stroke="#887d73"
+                stroke="var(--map-merge)"
                 strokeWidth="1.8"
                 strokeDasharray="3 4"
                 fill="none"

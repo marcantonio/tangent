@@ -19,7 +19,12 @@ export type Branch = {
 }
 export type Chat = { id: string; title: string; branches: Branch[]; active: string; tabs: string[] }
 export type Provider = "demo" | "openai" | "anthropic" | "claude" | "chatgpt"
-export type Settings = { provider: Provider; models: Record<Provider, string> }
+export type Theme = "system" | "light" | "dark"
+export type Settings = {
+  provider: Provider
+  models: Record<Provider, string>
+  theme?: Theme
+}
 export type Workspace = { version: 1; chats: Chat[]; active: string; settings: Settings }
 export type RequestData = {
   provider: Provider

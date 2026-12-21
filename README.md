@@ -8,6 +8,8 @@ Use Node.js 24 or newer and npm. Run `npm ci` on a fresh checkout, then `npm sta
 
 The first run opens **Designing Tangent** in **Local demo**. Replies are scripted and summaries use excerpts. No sign-in is required.
 
+In **Settings → Appearance**, choose **Light**, **Dark**, or **System**. System follows your desktop theme and is the default. Changes apply immediately across chats and persist after you quit.
+
 ## Try a branch and a merge
 
 1. In **Interface**, select a few words in a reply and click **Branch selection**. Or use **Branch** under any message. The new tab includes the conversation through that message. Review the quote and send a follow-up.

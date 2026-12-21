@@ -11,7 +11,7 @@ import {
 } from "node:fs"
 import { dirname, join } from "node:path"
 import type { Workspace } from "../types.ts"
-import { isRecord, isWorkspace } from "./validate.ts"
+import { isRecord, isTheme, isWorkspace } from "./validate.ts"
 
 function read(path: string): Buffer | null {
   try {
@@ -55,6 +55,13 @@ export function workspaceStore(directory: string) {
         return null
       }
       const data: unknown = JSON.parse(encoded.toString("utf8"))
+      if (
+        isRecord(data) &&
+        isRecord(data.settings) &&
+        data.settings.theme !== undefined &&
+        !isTheme(data.settings.theme)
+      )
+        data.settings.theme = "system"
       if (!isWorkspace(data)) throw new Error("Invalid workspace data")
       opened = true
       return data

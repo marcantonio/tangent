@@ -62,6 +62,20 @@ test("a workspace restores chats, branch links, merge drafts and scroll after re
   assert.equal(statSync(join(directory, "workspace.json")).mode & 0o777, 0o600)
 })
 
+test("an unknown theme falls back to System and invalid saves preserve the workspace", (t) => {
+  const directory = testDirectory(t)
+  const path = join(directory, "workspace.json")
+  const invalid = { ...workspace, settings: { ...workspace.settings, theme: "sepia" } }
+  const encoded = JSON.stringify(invalid)
+  writeFileSync(path, encoded)
+
+  const store = workspaceStore(directory)
+  const expected = { ...workspace, settings: { ...workspace.settings, theme: "system" } }
+  assert.deepEqual(store.load(), expected)
+  assert.throws(() => store.save(invalid), /invalid/)
+  assert.equal(readFileSync(path, "utf8"), encoded)
+})
+
 test("an unreadable workspace surfaces an error and is preserved", (t) => {
   const directory = testDirectory(t)
   const path = join(directory, "workspace.json")
