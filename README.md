@@ -20,6 +20,12 @@ In **Settings → Appearance**, choose **Light**, **Dark**, or **System**. Syste
 
 Use the pencil in the upper left to start a new chat. The chat name opens the chat switcher. In a narrow window, the upper-right button opens the map. Drag the map to pan and scroll to zoom. Keyboard shortcuts include Ctrl+N for a chat, Ctrl+M for the map, Ctrl+, for settings, and Alt+Left for Back.
 
+## Resubmit a prompt
+
+Click **Resubmit** under a sent prompt to send it again using the current connection and model. Tangent includes the conversation through that prompt, including any merge you sent with it. Later messages and unsent drafts stay out of the request.
+
+If the conversation continued, the new reply opens in a branch. Switch back to the original tab to compare answers or resume your draft. If the prompt is still waiting for an answer after a failure or restart, Tangent retries it in place.
+
 ## Live connections
 
 Choose a connection in **Settings** and confirm it with **Use**. The choice applies across chats. Sending a message shares the active conversation history with that connection. Preparing a summary sends the selected source messages to the connection **before** the merge is sent. Full context uses the source text directly.

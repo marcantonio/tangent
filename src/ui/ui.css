@@ -430,13 +430,6 @@ article {
 .divider button:hover:enabled {
   color: var(--ink);
 }
-.user .entry-tools {
-  opacity: 0;
-}
-.user:hover .entry-tools,
-.user:focus-within .entry-tools {
-  opacity: 1;
-}
 .selection,
 .black {
   background: light-dark(#292924, #524438);

@@ -150,6 +150,24 @@ export function send(branch: Branch): Message {
   return message
 }
 
+export function resubmit(chat: Chat, active: Branch, promptId: string) {
+  const messages = history(chat, active)
+  const prompt = messages.find((message) => message.id === promptId)
+  if (!prompt || prompt.role !== "user" || prompt.context !== undefined)
+    throw new Error("Select a sent prompt to resubmit.")
+
+  const owner = chat.branches.find((branch) => branch.messages.includes(prompt))
+  if (!owner) throw new Error("The prompt's branch could not be found.")
+
+  const outgoing = lines(chat, owner, prompt.id)
+  if (messages.at(-1) === prompt) return { branch: active, outgoing }
+
+  const title = prompt.text.trim().replace(/\s+/g, " ").slice(0, 26).trimEnd() || "Merged prompt"
+  const number = chat.branches.filter((branch) => branch.parent?.message === prompt.id).length + 2
+  const branch = branchFrom(chat, prompt.id, `Reply ${number} · ${title}`)
+  return { branch, outgoing }
+}
+
 export function renderMessage(message: Message): string {
   const parts = [message.text]
   if (message.merge?.text) {
@@ -160,8 +178,8 @@ export function renderMessage(message: Message): string {
   return parts.filter(Boolean).join("\n\n")
 }
 
-export function lines(chat: Chat, branch: Branch): Line[] {
-  const { messages, branchPoints } = conversation(chat, branch)
+export function lines(chat: Chat, branch: Branch, through?: string): Line[] {
+  const { messages, branchPoints } = conversation(chat, branch, through)
   return messages.map((message) => {
     const links = new Set<string>()
     if (branchPoints.has(message.id)) links.add(message.id)

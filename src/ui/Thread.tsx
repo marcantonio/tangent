@@ -9,6 +9,7 @@ import {
   Copy,
   GitBranch,
   GitMerge,
+  RotateCw,
   SquarePen,
   X,
 } from "lucide-react"
@@ -54,6 +55,7 @@ const RichText = memo(function RichText({ text }: { text: string }) {
 export type Fork = (id: string, quote?: string, offset?: number) => void
 type Events = {
   fork: Fork
+  resubmit?: (id: string) => void
   link: (a: Anchor) => void
   select: (id: string) => void
   snapshot: (a: Anchor) => void
@@ -143,6 +145,16 @@ function Entry({ m, chat, b, events }: { m: Message; chat: Chat; b: Branch; even
             <GitBranch />
             Branch
           </button>
+          {m.role === "user" && m.context === undefined && (
+            <button
+              title="Send again with the current connection. If later messages exist, the reply opens in a new branch."
+              disabled={!events.resubmit}
+              onClick={() => events.resubmit?.(m.id)}
+            >
+              <RotateCw aria-hidden="true" />
+              Resubmit
+            </button>
+          )}
           <button
             title="Copy message"
             onClick={async () => {
