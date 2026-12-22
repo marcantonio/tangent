@@ -14,8 +14,16 @@ import {
   SquarePen,
   X,
 } from "lucide-react"
-import { branchFrom, createChat, lines, renderMessage, send, sourceHistory } from "../domain/index.ts"
-import type { Anchor, Branch, Chat, Workspace, Message, Theme } from "../types.ts"
+import {
+  branchFrom,
+  createChat,
+  lines,
+  renderMessage,
+  resubmit,
+  send,
+  sourceHistory,
+} from "../domain/index.ts"
+import type { Anchor, Branch, Chat, Line, Workspace, Message, Theme } from "../types.ts"
 import { BranchIcon, BranchMap } from "./Map.tsx"
 import { Dialog, NameDialog, Preferences, MergeDialog } from "./Dialogs.tsx"
 import { Thread, Snapshot, Composer, Mark } from "./Thread.tsx"
@@ -96,9 +104,8 @@ function App({ data }: { data: Workspace }) {
     findBranch(chat, last.id).scroll = last.scroll
     jump(last.id, trail.slice(0, -1))
   }
-  async function respond(owner: Chat, b: Branch, followUp = false) {
+  async function respond(owner: Chat, b: Branch, outgoing: Line[], followUp = false) {
     const { provider, models } = data.settings
-    const outgoing = lines(owner, b)
     wait(b.id)
     fail(undefined)
     try {
@@ -127,7 +134,7 @@ function App({ data }: { data: Workspace }) {
             fail({ text: "The conversation has moved on. Send another message to continue." })
             return
           }
-          void respond(owner, b, followUp)
+          void respond(owner, b, outgoing, followUp)
         },
       })
     } finally {
@@ -139,7 +146,14 @@ function App({ data }: { data: Workspace }) {
     branch.scroll = undefined
     remember([])
     save()
-    void respond(chat, branch)
+    void respond(chat, branch, lines(chat, branch))
+  }
+  function resubmitPrompt(id: string) {
+    const { branch: target, outgoing } = resubmit(chat, branch, id)
+    target.scroll = undefined
+    remember([])
+    save()
+    void respond(chat, target, outgoing)
   }
   function approve(p: Pending) {
     ask(undefined)
@@ -147,7 +161,7 @@ function App({ data }: { data: Workspace }) {
     m.context = p.text
     p.branch.messages.push(m)
     save()
-    void respond(p.chat, p.branch, true)
+    void respond(p.chat, p.branch, lines(p.chat, p.branch), true)
   }
   const settings = () => open("settings")
   useEffect(() => {
@@ -250,7 +264,13 @@ function App({ data }: { data: Workspace }) {
         <Thread
           chat={chat}
           b={branch}
-          events={{ fork, link, select: jump, snapshot: open }}
+          events={{
+            fork,
+            resubmit: busy ? undefined : resubmitPrompt,
+            link,
+            select: jump,
+            snapshot: open,
+          }}
           target={trail.at(-1)?.anchor}
           busy={busy === branch.id}
           save={persist}

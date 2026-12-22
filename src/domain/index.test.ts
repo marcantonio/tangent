@@ -9,6 +9,7 @@ import {
   mergeRange,
   prepareMerge,
   renderMessage,
+  resubmit,
   send,
   sourceHistory,
 } from "./index.ts"
@@ -89,6 +90,109 @@ test("nested branches inherit each parent only through its branch point", () => 
   ])
   assert.deepEqual(fromInherited.parent, { branch: main.id, message: shared.id })
   assert.deepEqual(history(chat, fromInherited), [shared])
+})
+
+test("resubmitting an earlier prompt opens a branch through that prompt and preserves the original", () => {
+  const chat = createChat("Tangent design")
+  const [main] = chat.branches
+  const first = write(main, "Design Tangent")
+  const firstReply: Message = { id: "first", role: "assistant", text: "Start with tabs", time: 1 }
+  main.messages.push(firstReply)
+  const prompt = write(main, "How should tabs close?")
+  main.messages.push({ id: "second", role: "assistant", text: "Add a close button", time: 2 })
+  write(main, "Make a keyboard shortcut")
+  main.draft.text = "Unsent next question"
+  const before = structuredClone(main)
+
+  const { branch, outgoing } = resubmit(chat, main, prompt.id)
+
+  assert.deepEqual(outgoing, [
+    { role: "user", text: "Design Tangent" },
+    { role: "assistant", text: "Start with tabs" },
+    { role: "user", text: "How should tabs close?" },
+  ])
+  assert.deepEqual(branch.parent, { branch: main.id, message: prompt.id })
+  assert.equal(branch.name, "Reply 2 · How should tabs close?")
+  assert.equal(chat.active, branch.id)
+  assert.deepEqual(chat.tabs, [main.id, branch.id])
+  assert.deepEqual(history(chat, branch), [first, firstReply, prompt])
+  assert.deepEqual(branch.messages, [])
+  assert.deepEqual(branch.draft, { text: "" })
+  assert.deepEqual(main, before)
+
+  chat.active = main.id
+  const repeated = resubmit(chat, main, prompt.id)
+  assert.equal(repeated.branch.name, "Reply 3 · How should tabs close?")
+  assert.deepEqual(repeated.outgoing, outgoing)
+  assert.deepEqual(main, before)
+})
+
+test("resubmitting an inherited merge prompt preserves its attachment and original source links", () => {
+  const { chat, main, shared, source, destination } = discussions()
+  const detail = write(source, "One tab per branch")
+  const merge = prepareMerge(chat, source, destination, "summary", "Keep tabs in opening order")
+  const prompt = sendMerge(destination, merge)
+  const active = branchFrom(chat, prompt.id, "Keyboard navigation")
+  write(active, "Explain tab shortcuts")
+  write(main, "Later main discussion")
+  write(source, "Later source discussion")
+  destination.messages.push({ id: "reply", role: "assistant", text: "The original reply", time: 1 })
+  active.draft = { text: "Unsent follow-up", merge: prepareMerge(chat, source, active, "full", "") }
+  const before = structuredClone(chat.branches)
+
+  const { branch, outgoing } = resubmit(chat, active, prompt.id)
+
+  assert.deepEqual(outgoing, [
+    { role: "user", text: `Design Tangent\n\n[source:${shared.id}]` },
+    { role: "user", text: `Merged summary\nKeep tabs in opening order\n\n[source:${detail.id}]` },
+  ])
+  assert.deepEqual(branch.parent, { branch: destination.id, message: prompt.id })
+  assert.deepEqual(history(chat, branch), [shared, prompt])
+  assert.deepEqual(chat.branches.slice(0, -1), before)
+})
+
+test("resubmitting the first unanswered prompt reuses its branch and leaves the draft intact", () => {
+  const chat = createChat("Tangent design")
+  const [main] = chat.branches
+  const prompt = write(main, "Design Tangent")
+  main.draft.text = "Unsent question"
+  const before = structuredClone(chat)
+
+  const { branch, outgoing } = resubmit(chat, main, prompt.id)
+
+  assert.equal(branch.id, main.id)
+  assert.deepEqual(outgoing, [{ role: "user", text: "Design Tangent" }])
+  assert.deepEqual(chat, before)
+})
+
+test("resubmitting an inherited tip reuses the active branch even after the owner has replied", () => {
+  const chat = createChat("Tangent design")
+  const [main] = chat.branches
+  const prompt = write(main, "Design Tangent")
+  main.messages.push({ id: "reply", role: "assistant", text: "The original reply", time: 1 })
+  const active = branchFrom(chat, prompt.id, "New approach")
+  const before = structuredClone(chat)
+
+  const { branch, outgoing } = resubmit(chat, active, prompt.id)
+
+  assert.equal(branch.id, active.id)
+  assert.deepEqual(outgoing, [{ role: "user", text: "Design Tangent" }])
+  assert.deepEqual(chat, before)
+})
+
+test("only sent prompts in the active history can be resubmitted", () => {
+  const { chat, source, destination } = discussions()
+  const outside = write(source, "Source discussion")
+  const answer: Message = { id: "reply", role: "assistant", text: "Can you share?", time: 1 }
+  destination.messages.push(answer)
+  const approved = write(destination, "Share the requested source.")
+  approved.context = outside.text
+  const before = structuredClone(chat)
+
+  assert.throws(() => resubmit(chat, destination, outside.id), Error)
+  assert.throws(() => resubmit(chat, destination, answer.id), Error)
+  assert.throws(() => resubmit(chat, destination, approved.id), Error)
+  assert.deepEqual(chat, before)
 })
 
 test("preparing, editing, canceling, and sending a summary preserves the user's draft", () => {
